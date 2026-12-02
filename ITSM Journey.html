@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Technical Closer</title>
+<meta name="description" content="Joshua Finney J - an interactive 3D walkthrough of an ITSM & ITAM career. ManageEngine ServiceDesk Plus practice, 150+ accounts, technical closure.">
+<style>
+  /* Layout: fixed WebGL scene behind; story chapters scroll over it; camera travels with the reader. */
+  :root {
+    --bg: #081320;
+    --bg-soft: #0d1d2e;
+    --fg: #e8f0f7;
+    --fg-dim: #9fb4c6;
+    --accent: #4d8dff;
+    --accent-soft: #99c9e2;
+    --ember: #ff5d73;
+    --line: rgba(153, 201, 226, 0.18);
+    --card: rgba(10, 24, 38, 0.72);
+    --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    margin: 0;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: block;
+  }
+  .fallback-sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(1200px 700px at 50% 0%, #11283e 0%, var(--bg) 60%);
+  }
+  main {
+    position: relative;
+    z-index: 1;
+  }
+  section.chapter {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding-block: 11vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .plate {
+    max-width: 620px;
+    width: 100%;
+    margin-inline: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 6px;
+    padding: 30px 32px 28px;
+    box-sizing: border-box;
+    box-shadow: 0 24px 60px rgba(2, 8, 16, 0.55);
+  }
+  .plate.align-right { margin-right: 0; }
+  .plate.align-left { margin-left: 0; }
+  @media (max-width: 900px) {
+    .plate.align-right, .plate.align-left { margin-inline: auto; }
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .chapter h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(26px, 4.4vw, 38px);
+    line-height: 1.12;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .chapter p {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--fg-dim);
+    margin: 0 0 12px;
+    max-width: 58ch;
+  }
+  .chapter p strong { color: var(--fg); font-weight: 600; }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .chip {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: rgba(77, 141, 255, 0.08);
+  }
+  /* Hero */
+  #hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    padding-block: 8vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  #hero .kicker {
+    font-size: 13px;
+    letter-spacing: 3.2px;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    font-weight: 600;
+    margin: 0 0 18px;
+  }
+  #hero h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(44px, 9vw, 92px);
+    line-height: 1.02;
+    margin: 0;
+    text-wrap: balance;
+    text-shadow: 0 0 60px rgba(77, 141, 255, 0.35);
+  }
+  #hero .role {
+    margin: 20px 0 0;
+    font-size: clamp(15px, 2.4vw, 19px);
+    color: var(--fg-dim);
+  }
+  #hero .role b { color: var(--fg); font-weight: 600; }
+  .scroll-hint {
+    position: absolute;
+    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .scroll-hint .bar {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(var(--accent), transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-hint .bar { animation: drip 2.2s ease-in-out infinite; }
+    @keyframes drip {
+      0% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+      50% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+    }
+  }
+  /* Skill cards */
+  .skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .skill {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 13px 15px;
+    background: rgba(13, 29, 46, 0.65);
+  }
+  .skill h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-soft);
+  }
+  .skill p { margin: 0; font-size: 13.2px; line-height: 1.5; }
+  /* Contact */
+  .contact-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 11px 14px;
+    background: rgba(13, 29, 46, 0.65);
+    flex-wrap: wrap;
+  }
+  .contact-row .value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--fg);
+    user-select: all;
+    -webkit-user-select: all;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .contact-row .tag {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    margin-bottom: 3px;
+  }
+  button.copy {
+    font: 600 12.5px var(--font-body);
+    color: var(--bg);
+    background: var(--accent);
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  button.copy:hover { background: #6ba1ff; }
+  button.copy:focus-visible, .dot:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent-soft);
+    outline-offset: 2px;
+  }
+  .closing-line {
+    margin-top: 22px !important;
+    font-family: var(--font-display);
+    font-size: 17px !important;
+    color: var(--accent-soft) !important;
+  }
+  /* Waypoint dots */
+  nav.waypoints {
+    position: fixed;
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-soft);
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.55;
+  }
+  .dot[aria-current="true"] { background: var(--accent); opacity: 1; border-color: var(--accent); }
+  @media (max-width: 640px) { nav.waypoints { display: none; } }
+  footer.colophon {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--fg-dim);
+    padding-block: 18px calc(26px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+<div class="fallback-sky" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<nav class="waypoints" aria-label="Chapters">
+  <button class="dot" data-target="hero" aria-label="Opening" aria-current="true"></button>
+  <button class="dot" data-target="ch1" aria-label="Chapter 1: The Craft"></button>
+  <button class="dot" data-target="ch2" aria-label="Chapter 2: The Leap"></button>
+  <button class="dot" data-target="ch3" aria-label="Chapter 3: The Account Galaxy"></button>
+  <button class="dot" data-target="ch4" aria-label="Chapter 4: The Platform"></button>
+  <button class="dot" data-target="ch5" aria-label="Chapter 5: The Human Layer"></button>
+  <button class="dot" data-target="ch6" aria-label="Chapter 6: Start a Conversation"></button>
+</nav>
+
+<header id="hero">
+  <p class="kicker">A walkthrough in six chapters</p>
+  <h1>Joshua Finney J</h1>
+  <p class="role"><b>Technical Consultant · ITSM &amp; ITAM</b><br>ManageEngine ServiceDesk Plus Practice · 7+ years · 150+ enterprise &amp; SMB accounts</p>
+  <div class="scroll-hint" aria-hidden="true"><span>Scroll to walk through</span><span class="bar"></span></div>
+</header>
+
+<main>
+  <section class="chapter" id="ch1">
+    <div class="plate align-left">
+      <p class="eyebrow">Chapter 1 · The craft</p>
+      <h2>The Craft: ITSM &amp; ITAM</h2>
+      <p>My language is <strong>IT Service Management</strong> - the discipline that turns IT chaos into a queue, and a queue into a promise kept. Incident to Knowledge, every process exists for one reason: the business never stops.</p>
+      <p>Its twin is <strong>IT Asset Management</strong>: every laptop, license and server discovered, tracked and accounted for across its lifecycle. Seven years in enterprise IT taught me where that trust is won - at the <strong>service desk</strong>, with <strong>ServiceDesk Plus</strong>.</p>
+      <div class="chips"><span class="chip">ITSM</span><span class="chip">ITAM</span><span class="chip">ITIL V4</span><span class="chip">ServiceDesk Plus</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch2">
+    <div class="plate align-right">
+      <p class="eyebrow">Chapter 2 · August 2024 · Zoho Corporation</p>
+      <h2>The Leap</h2>
+      <p>I joined <strong>ManageEngine's ServiceDesk Plus practice</strong> as a Presales Engineer - and stepped through the door into enterprise IT service management at full scale.</p>
+      <p>The brief was simple and enormous: understand a customer's pain, map it to the right ITSM solution, prove it in a POC, and <strong>close the deal technically</strong> before sales takes over the commercials. Travel, workshops, dark sites, boardrooms. The front end of the company.</p>
+      <div class="chips"><span class="chip">Presales Engineer</span><span class="chip">→ Technical Account Manager</span><span class="chip">ServiceDesk Plus</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="plate align-left">
+      <p class="eyebrow">Chapter 3 · The portfolio</p>
+      <h2>The Account Galaxy</h2>
+      <p>Today I'm the <strong>Technical Account Manager for 150+ enterprise and SMB accounts</strong> - each one of these lights. Eight sectors, one point of contact.</p>
+      <p><strong>Maruti Suzuki. Reliance Industries. Samsung. NSDL. Airports Authority of India. Taj Hotels. Thermo Fisher. Power Grid.</strong> Automotive to BFSI, government to gaming - every sector runs a service desk, and I've sat across the table from all of them.</p>
+      <div class="chips"><span class="chip">150+ accounts</span><span class="chip">8 sectors</span><span class="chip">Enterprise · SMB · PSU</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch4">
+    <div class="plate align-right">
+      <p class="eyebrow">Chapter 4 · The platform</p>
+      <h2>Nine Processes, One Platform</h2>
+      <p>Nine processes orbit every engagement: <strong>Incident, Service Request, Asset, Change, Release, Problem, CMDB, Project and Knowledge Management</strong> - designed to ITIL V4, tailored to each client's delivery model.</p>
+      <p>On the ITAM side: asset discovery, hardware and software lifecycle, license compliance and CMDB design with <strong>AssetExplorer</strong>, with <strong>Analytics Plus</strong> turning service data into decisions.</p>
+      <div class="chips"><span class="chip">ServiceDesk Plus &amp; MSP</span><span class="chip">AssetExplorer</span><span class="chip">Analytics Plus</span><span class="chip">ITIL V4</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch5">
+    <div class="plate align-left">
+      <p class="eyebrow">Chapter 5 · What actually closes deals</p>
+      <h2>The Human Layer</h2>
+      <p>Tools don't close deals. People do. Five skills carry every engagement from first call to sign-off:</p>
+      <div class="skill-grid">
+        <div class="skill"><h3>Communication &amp; Storytelling</h3><p>A demo is a story. I build each one around the customer's own pain points, so the room sees their problem being solved - not a feature tour.</p></div>
+        <div class="skill"><h3>Technical Translation</h3><p>Fluent in two languages: CXO and sysadmin. I turn boardroom objectives into technical design, and technical constraints back into business terms.</p></div>
+        <div class="skill"><h3>Leadership &amp; Leading Teams</h3><p>Point of contact for implementations - coordinating engineers, partners and customer teams through rollout, go-live and escalations.</p></div>
+        <div class="skill"><h3>Discovery &amp; Empathy</h3><p>Workshops that listen first. The right solution comes from understanding how a team actually works, not how the slide says they should.</p></div>
+        <div class="skill"><h3>Technical Closure</h3><p>Requirement validation, POC sign-off, workshop consensus - the deal is technically won before commercials begin.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch6">
+    <div class="plate" style="text-align:left">
+      <p class="eyebrow">Chapter 6 · The next engagement</p>
+      <h2>Start a Conversation</h2>
+      <p>Every great service desk starts with one. If you're building an ITSM or ITAM practice - or fixing one - let's talk.</p>
+      <div class="contact-rows">
+        <div class="contact-row">
+          <div style="min-width:0"><span class="tag">Phone</span><span class="value" id="val-phone">+91 63803 99548</span></div>
+          <button class="copy" data-copy="val-phone">Copy</button>
+        </div>
+        <div class="contact-row">
+          <div style="min-width:0"><span class="tag">Email</span><span class="value" id="val-email">finneyjoshua03@gmail.com</span></div>
+          <button class="copy" data-copy="val-email">Copy</button>
+        </div>
+        <div class="contact-row">
+          <div style="min-width:0"><span class="tag">Location</span><span class="value">Puducherry, India</span></div>
+        </div>
+      </div>
+      <p class="closing-line">Joshua Finney J - the technical front-end of the deal.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">Built as an interactive companion to the resume · Prequel: <a href="./amtex.html" style="color: var(--accent-soft)">The Foundation Years (2019–2024)</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('stage');
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  // ---------- Waypoint dots + copy buttons (work with or without WebGL) ----------
+  var sections = ['hero', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'];
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.dot'));
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      var el = document.getElementById(dot.getAttribute('data-target'));
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  function markCurrentDot(idx) {
+    dots.forEach(function (d, i) {
+      if (i === idx) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('button.copy')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el) return;
+      var text = el.textContent;
+      function fallbackSelect() {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(el);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          btn.textContent = 'Select & copy';
+        } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+        }).catch(fallbackSelect);
+      } else {
+        fallbackSelect();
+      }
+    });
+  });
+
+  // Scroll progress drives both the dots and (when WebGL is up) the camera.
+  var progress = 0; // 0..1 across the document
+  function readScroll() {
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    progress = Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop || 0) / max));
+    var idx = Math.round(progress * (sections.length - 1));
+    markCurrentDot(idx);
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
+
+  // ---------- 3D scene ----------
+  if (typeof THREE === 'undefined') { canvas.style.display = 'none'; return; }
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  } catch (e) { canvas.style.display = 'none'; return; }
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setClearColor(0x081320, 1);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x081320, 0.016);
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
+
+  scene.add(new THREE.AmbientLight(0x3a556e, 0.9));
+  var key = new THREE.DirectionalLight(0xbdd8ff, 0.9);
+  key.position.set(4, 8, 6);
+  scene.add(key);
+
+  var ACCENT = 0x4d8dff, SOFT = 0x99c9e2, EMBER = 0xff5d73, GREEN = 0x1fae6e, AMBER = 0xf2a818;
+
+  // Starfield
+  (function () {
+    var n = 900, pos = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 240;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 140;
+      pos[i * 3 + 2] = -Math.random() * 320 + 20;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    var m = new THREE.PointsMaterial({ color: SOFT, size: 0.22, transparent: true, opacity: 0.75 });
+    scene.add(new THREE.Points(g, m));
+  })();
+
+  // Text label sprite
+  function makeLabel(text, color, scale) {
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    var font = '600 44px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = font;
+    var w = Math.ceil(ctx.measureText(text).width) + 40;
+    c.width = w; c.height = 72;
+    ctx = c.getContext('2d');
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.shadowColor = 'rgba(8,19,32,0.9)';
+    ctx.shadowBlur = 10;
+    ctx.fillText(text, 20, 38);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    var s = scale || 1;
+    sp.scale.set((w / 72) * s, 1 * s, 1);
+    return sp;
+  }
+
+  var spinners = []; // {obj, speed, axis}
+  var bobbers = [];  // {obj, base, amp, phase}
+
+  // --- Chapter 1 cluster: data bars (z ≈ -42) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(7, -1.5, -42);
+    var heights = [1.2, 2.6, 1.8, 3.4, 2.2, 4.2, 3.0, 5.0, 3.8, 5.8];
+    for (var i = 0; i < heights.length; i++) {
+      var h = heights[i];
+      var geo = new THREE.BoxGeometry(0.85, h, 0.85);
+      var mat = new THREE.MeshStandardMaterial({
+        color: i % 2 ? ACCENT : SOFT, metalness: 0.15, roughness: 0.45,
+        emissive: ACCENT, emissiveIntensity: 0.12
+      });
+      var bar = new THREE.Mesh(geo, mat);
+      bar.position.set((i - heights.length / 2) * 1.25, h / 2, 0);
+      group.add(bar);
+    }
+    var lbl = makeLabel('The service queue · incidents in, promises out', '#99c9e2', 0.9);
+    lbl.position.set(0, 7.2, 0);
+    group.add(lbl);
+    group.rotation.y = -0.35;
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0012, axis: 'y' });
+  })();
+
+  // --- Chapter 2: the portal (z ≈ -84) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0, -84);
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(5.2, 0.28, 24, 90),
+      new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.7, metalness: 0.3, roughness: 0.3 })
+    );
+    group.add(ring);
+    var ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(6.1, 0.07, 16, 90),
+      new THREE.MeshBasicMaterial({ color: EMBER, transparent: true, opacity: 0.8 })
+    );
+    group.add(ring2);
+    var lbl = makeLabel('Aug 2024 · ManageEngine · ServiceDesk Plus', '#e8f0f7', 1.0);
+    lbl.position.set(0, 7.4, 0);
+    group.add(lbl);
+    scene.add(group);
+    spinners.push({ obj: ring2, speed: 0.004, axis: 'z' });
+  })();
+
+  // --- Chapter 3: the account galaxy (z ≈ -128) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0, -128);
+    var sectors = [
+      { name: 'Automotive & Mfg', color: ACCENT, count: 27 },
+      { name: 'BFSI', color: GREEN, count: 24 },
+      { name: 'Government & PSU', color: AMBER, count: 14 },
+      { name: 'Conglomerates', color: SOFT, count: 20 },
+      { name: 'Pharma & Health', color: 0xe959d9, count: 16 },
+      { name: 'Retail & Hospitality', color: EMBER, count: 20 },
+      { name: 'IT & Gaming', color: 0x66add3, count: 19 },
+      { name: 'Education', color: 0x8fd7b0, count: 12 }
+    ];
+    var sphereGeo = new THREE.SphereGeometry(0.22, 10, 10);
+    sectors.forEach(function (s, si) {
+      var a = (si / sectors.length) * Math.PI * 2;
+      var cx = Math.cos(a) * 9.5, cy = Math.sin(a) * 4.6, cz = Math.sin(a * 1.7) * 3;
+      var mat = new THREE.MeshStandardMaterial({ color: s.color, emissive: s.color, emissiveIntensity: 0.55, roughness: 0.4 });
+      for (var i = 0; i < s.count; i++) {
+        var p = new THREE.Mesh(sphereGeo, mat);
+        p.position.set(
+          cx + (Math.random() - 0.5) * 4.6,
+          cy + (Math.random() - 0.5) * 3.2,
+          cz + (Math.random() - 0.5) * 4.6
+        );
+        group.add(p);
+      }
+    });
+    var marquee = ['Maruti Suzuki', 'Reliance', 'Samsung', 'NSDL', 'AAI', 'Taj Hotels'];
+    marquee.forEach(function (name, i) {
+      var a = (i / marquee.length) * Math.PI * 2 + 0.4;
+      var lbl = makeLabel(name, '#e8f0f7', 0.78);
+      lbl.position.set(Math.cos(a) * 11.5, Math.sin(a) * 6.2 + 0.6, 2.5);
+      group.add(lbl);
+    });
+    var core = makeLabel('150+ accounts', '#4d8dff', 1.25);
+    core.position.set(0, 0, 0);
+    group.add(core);
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0008, axis: 'y' });
+  })();
+
+  // --- Chapter 4: the process ring (z ≈ -172) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0, -172);
+    var core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.7, 1),
+      new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.2, wireframe: true })
+    );
+    group.add(core);
+    var coreLbl = makeLabel('ManageEngine ServiceDesk Plus', '#e8f0f7', 0.95);
+    coreLbl.position.set(0, -2.9, 0);
+    group.add(coreLbl);
+    var toolsLbl = makeLabel('AssetExplorer · Analytics Plus', '#99c9e2', 0.68);
+    toolsLbl.position.set(0, -4.2, 0);
+    group.add(toolsLbl);
+    var procs = ['Incident', 'Service Request', 'Asset', 'Change', 'Release', 'Problem', 'CMDB', 'Project', 'Knowledge'];
+    var orbit = new THREE.Group();
+    procs.forEach(function (p, i) {
+      var a = (i / procs.length) * Math.PI * 2;
+      var node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 14, 14),
+        new THREE.MeshStandardMaterial({ color: SOFT, emissive: SOFT, emissiveIntensity: 0.4, roughness: 0.4 })
+      );
+      node.position.set(Math.cos(a) * 7.4, Math.sin(a) * 2.1, Math.sin(a) * 5.4);
+      orbit.add(node);
+      var lbl = makeLabel(p, '#99c9e2', 0.62);
+      lbl.position.set(Math.cos(a) * 7.4, Math.sin(a) * 2.1 + 1.0, Math.sin(a) * 5.4);
+      orbit.add(lbl);
+    });
+    group.add(orbit);
+    scene.add(group);
+    spinners.push({ obj: core, speed: 0.003, axis: 'y' });
+    spinners.push({ obj: orbit, speed: 0.0016, axis: 'y' });
+  })();
+
+  // --- Chapter 5: the human layer (z ≈ -216) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, -1, -216);
+    var skills = [
+      { t: 'Communication', c: ACCENT },
+      { t: 'Translation', c: SOFT },
+      { t: 'Leadership', c: EMBER },
+      { t: 'Empathy', c: GREEN },
+      { t: 'Closure', c: AMBER }
+    ];
+    skills.forEach(function (s, i) {
+      var x = (i - 2) * 4.4;
+      var crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.15, 0),
+        new THREE.MeshStandardMaterial({ color: s.c, emissive: s.c, emissiveIntensity: 0.5, roughness: 0.25, metalness: 0.3 })
+      );
+      crystal.position.set(x, 1.4, Math.abs(i - 2) * -1.6);
+      group.add(crystal);
+      bobbers.push({ obj: crystal, base: 1.4, amp: 0.35, phase: i * 1.3 });
+      spinners.push({ obj: crystal, speed: 0.004 + i * 0.0006, axis: 'y' });
+      var lbl = makeLabel(s.t, '#e8f0f7', 0.72);
+      lbl.position.set(x, 3.4, Math.abs(i - 2) * -1.6);
+      group.add(lbl);
+    });
+    scene.add(group);
+  })();
+
+  // --- Finale beacon (z ≈ -252) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0.5, -252);
+    var beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.5, 28, 28),
+      new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.95, roughness: 0.2 })
+    );
+    group.add(beacon);
+    var halo = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6, 0.05, 12, 80),
+      new THREE.MeshBasicMaterial({ color: SOFT, transparent: true, opacity: 0.7 })
+    );
+    halo.rotation.x = Math.PI / 2.4;
+    group.add(halo);
+    scene.add(group);
+    spinners.push({ obj: halo, speed: 0.006, axis: 'z' });
+    bobbers.push({ obj: beacon, base: 0, amp: 0.2, phase: 0 });
+  })();
+
+  // Camera keyframes: one per section (position + lookAt), interpolated by scroll.
+  var KEYS = [
+    { p: [0, 1.2, 14],    l: [0, 0.5, -30] },   // hero
+    { p: [-3, 1.5, -26],  l: [7, 1.5, -42] },   // ch1 — look at the data bars
+    { p: [0, 0.6, -68],   l: [0, 0.4, -84] },   // ch2 — approach the portal
+    { p: [0, 1.0, -106],  l: [0, 0, -128] },    // ch3 — into the galaxy
+    { p: [2, 1.4, -154],  l: [0, 0, -172] },    // ch4 — the process ring
+    { p: [0, 1.6, -200],  l: [0, 1.2, -216] },  // ch5 — the human layer
+    { p: [0, 0.8, -240],  l: [0, 0.5, -252] }   // ch6 — the beacon
+  ];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  var camPos = new THREE.Vector3(KEYS[0].p[0], KEYS[0].p[1], KEYS[0].p[2]);
+  var camLook = new THREE.Vector3(KEYS[0].l[0], KEYS[0].l[1], KEYS[0].l[2]);
+  var pointerX = 0, pointerY = 0;
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', function (e) {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var clock = new THREE.Clock();
+  function frame() {
+    var t = clock.getElapsedTime();
+    var f = progress * (KEYS.length - 1);
+    var i = Math.min(KEYS.length - 2, Math.floor(f));
+    var ft = smooth(f - i);
+    var A = KEYS[i], B = KEYS[i + 1];
+    var tx = lerp(A.p[0], B.p[0], ft), ty = lerp(A.p[1], B.p[1], ft), tz = lerp(A.p[2], B.p[2], ft);
+    var lx = lerp(A.l[0], B.l[0], ft), ly = lerp(A.l[1], B.l[1], ft), lz = lerp(A.l[2], B.l[2], ft);
+    var damp = reduceMotion ? 1 : 0.08;
+    camPos.x += (tx + pointerX * 0.8 - camPos.x) * damp;
+    camPos.y += (ty - pointerY * 0.5 - camPos.y) * damp;
+    camPos.z += (tz - camPos.z) * damp;
+    camLook.x += (lx - camLook.x) * damp;
+    camLook.y += (ly - camLook.y) * damp;
+    camLook.z += (lz - camLook.z) * damp;
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    if (!reduceMotion) {
+      spinners.forEach(function (s) { s.obj.rotation[s.axis] += s.speed; });
+      bobbers.forEach(function (b) { b.obj.position.y = b.base + Math.sin(t * 1.4 + b.phase) * b.amp; });
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

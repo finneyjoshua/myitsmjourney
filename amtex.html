@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Foundation Years</title>
+<meta name="description" content="Joshua Finney J - the prequel journey: Amtex Software Solutions, 2019-2024. Data, CRM and the first demos, in 3D.">
+<style>
+  /* Layout: fixed WebGL scene behind; story chapters scroll over it; amber era palette. */
+  :root {
+    --bg: #130f08;
+    --bg-soft: #1f1910;
+    --fg: #f7f0e4;
+    --fg-dim: #c7b89e;
+    --accent: #f2c811;
+    --accent-soft: #f9d48b;
+    --ember: #ff5d73;
+    --next: #4d8dff;
+    --line: rgba(249, 212, 139, 0.2);
+    --card: rgba(26, 20, 10, 0.74);
+    --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    margin: 0;
+  }
+  #stage { position: fixed; inset: 0; z-index: 0; display: block; }
+  .fallback-sky {
+    position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(1200px 700px at 50% 0%, #2a2210 0%, var(--bg) 60%);
+  }
+  main { position: relative; z-index: 1; }
+  section.chapter {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; align-items: center; box-sizing: border-box;
+    padding-block: 11vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .plate {
+    max-width: 620px; width: 100%; margin-inline: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 6px; padding: 30px 32px 28px; box-sizing: border-box;
+    box-shadow: 0 24px 60px rgba(10, 7, 2, 0.55);
+  }
+  .plate.align-right { margin-right: 0; }
+  .plate.align-left { margin-left: 0; }
+  @media (max-width: 900px) { .plate.align-right, .plate.align-left { margin-inline: auto; } }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--accent-soft); font-weight: 600; margin: 0 0 10px;
+  }
+  .chapter h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(26px, 4.4vw, 38px); line-height: 1.12; margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .chapter p {
+    font-size: 15.5px; line-height: 1.65; color: var(--fg-dim);
+    margin: 0 0 12px; max-width: 58ch;
+  }
+  .chapter p strong { color: var(--fg); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    font-size: 12.5px; font-weight: 500; color: var(--accent-soft);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    background: rgba(242, 200, 17, 0.1);
+  }
+  /* Hero */
+  #hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; z-index: 1; box-sizing: border-box;
+    padding-block: 8vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  #hero .kicker {
+    font-size: 13px; letter-spacing: 3.2px; text-transform: uppercase;
+    color: var(--accent-soft); font-weight: 600; margin: 0 0 18px;
+  }
+  #hero h1 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(40px, 8.4vw, 86px); line-height: 1.02; margin: 0;
+    text-wrap: balance; text-shadow: 0 0 60px rgba(242, 200, 17, 0.3);
+  }
+  #hero .role { margin: 20px 0 0; font-size: clamp(15px, 2.4vw, 19px); color: var(--fg-dim); }
+  #hero .role b { color: var(--fg); font-weight: 600; }
+  .scroll-hint {
+    position: absolute; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--fg-dim);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .scroll-hint .bar { width: 1px; height: 44px; background: linear-gradient(var(--accent), transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-hint .bar { animation: drip 2.2s ease-in-out infinite; }
+    @keyframes drip {
+      0% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+      50% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; }
+    }
+  }
+  /* Contact + bridge */
+  .contact-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  .contact-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1px solid var(--line); border-radius: 6px; padding: 11px 14px;
+    background: rgba(31, 25, 16, 0.65); flex-wrap: wrap;
+  }
+  .contact-row .value {
+    font-size: 15px; font-weight: 500; color: var(--fg);
+    user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; min-width: 0;
+  }
+  .contact-row .tag {
+    display: block; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--fg-dim); margin-bottom: 3px;
+  }
+  button.copy {
+    font: 600 12.5px var(--font-body); color: var(--bg);
+    background: var(--accent); border: none; border-radius: 999px;
+    padding: 8px 16px; cursor: pointer; min-height: 34px;
+  }
+  button.copy:hover { background: #f6d53f; }
+  a.bridge {
+    display: inline-block; margin-top: 20px;
+    font: 600 15px var(--font-body); color: #081320;
+    background: var(--next); border-radius: 999px;
+    padding: 12px 22px; text-decoration: none;
+  }
+  a.bridge:hover { background: #6ba1ff; }
+  button.copy:focus-visible, .dot:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent-soft); outline-offset: 2px;
+  }
+  /* Waypoint dots */
+  nav.waypoints {
+    position: fixed; right: calc(10px + env(safe-area-inset-right, 0px));
+    top: 50%; transform: translateY(-50%); z-index: 2;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 1px solid var(--accent-soft); background: transparent;
+    padding: 0; cursor: pointer; opacity: 0.55;
+  }
+  .dot[aria-current="true"] { background: var(--accent); opacity: 1; border-color: var(--accent); }
+  @media (max-width: 640px) { nav.waypoints { display: none; } }
+  footer.colophon {
+    position: relative; z-index: 1; text-align: center;
+    font-size: 12px; color: var(--fg-dim);
+    padding-block: 18px calc(26px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  footer.colophon a { color: var(--accent-soft); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="fallback-sky" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<nav class="waypoints" aria-label="Chapters">
+  <button class="dot" data-target="hero" aria-label="Opening" aria-current="true"></button>
+  <button class="dot" data-target="ch1" aria-label="Chapter 1: The Apprentice"></button>
+  <button class="dot" data-target="ch2" aria-label="Chapter 2: Data That Decides"></button>
+  <button class="dot" data-target="ch3" aria-label="Chapter 3: Certified"></button>
+  <button class="dot" data-target="ch4" aria-label="Chapter 4: Pre-Sales Finds Me"></button>
+  <button class="dot" data-target="ch5" aria-label="Chapter 5: The Bridge"></button>
+</nav>
+
+<header id="hero">
+  <p class="kicker">The prequel · 2019 – 2024</p>
+  <h1>The Foundation Years</h1>
+  <p class="role"><b>Joshua Finney J · Amtex Software Solutions</b><br>Data, CRM &amp; the first demos - where the technical closer was forged</p>
+  <div class="scroll-hint" aria-hidden="true"><span>Scroll to walk through</span><span class="bar"></span></div>
+</header>
+
+<main>
+  <section class="chapter" id="ch1">
+    <div class="plate align-left">
+      <p class="eyebrow">Chapter 1 · Sep 2019 – Jul 2020 · Intern</p>
+      <h2>The Apprentice</h2>
+      <p>Every journey starts with a first build. Mine was a <strong>Claim Reimbursement application</strong> for the Finance team - page layouts, validation rules, and <strong>automated approval flows</strong> that carried a claim from submission to payout with a mail at every step.</p>
+      <p>It was my first taste of the thing I'd spend a career doing: taking a messy human process and turning it into software that just works.</p>
+      <div class="chips"><span class="chip">First automation</span><span class="chip">Approval workflows</span><span class="chip">Process design</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch2">
+    <div class="plate align-right">
+      <p class="eyebrow">Chapter 2 · 2020 – 2022 · BI Developer</p>
+      <h2>Data That Decides</h2>
+      <p>For two years I built reporting that mattered - dashboards for <strong>UNICEF</strong> and <strong>TNRTP</strong> with complex data models, <strong>row-level security</strong>, scheduled refreshes, and analytics embedded right where leaders made decisions.</p>
+      <p>The lesson that stuck: a report nobody acts on is decoration. Data earns its place when it changes what someone does next.</p>
+      <div class="chips"><span class="chip">Power BI</span><span class="chip">UNICEF</span><span class="chip">TNRTP</span><span class="chip">Row-level security</span><span class="chip">Embedded analytics</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="plate align-left">
+      <p class="eyebrow">Chapter 3 · The credential</p>
+      <h2>Certified</h2>
+      <p>I earned the <strong>Salesforce Certified Administrator</strong> badge and put it to work: applications built with Lightning App Builder and Object Manager, business processes automated with <strong>Flows, Process Builder and Approval Processes</strong>, security modeled with Profiles, Roles and Permission Sets.</p>
+      <p>CRM taught me how enterprises really run - and how much they depend on the systems behind the scenes.</p>
+      <div class="chips"><span class="chip">Certified Administrator</span><span class="chip">Lightning</span><span class="chip">Flows</span><span class="chip">Security model</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch4">
+    <div class="plate align-right">
+      <p class="eyebrow">Chapter 4 · Nov 2022 – Aug 2023 · Pre-Sales Engineer</p>
+      <h2>Pre-Sales Finds Me</h2>
+      <p>Then came the turn. At <strong>Amtex BI</strong> I stepped in front of customers: analyzing pain points, designing solutions, running <strong>tailored demos and PoCs</strong>, answering RFPs and RFIs - and leading the <strong>A4 Credit Union</strong> solution, migrating legacy reporting with AI-driven analytics built in.</p>
+      <p>I discovered where I belong: in the room, turning a requirement into a running solution while the customer watches.</p>
+      <div class="chips"><span class="chip">Demos &amp; PoCs</span><span class="chip">RFP / RFI</span><span class="chip">A4 Credit Union</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch5">
+    <div class="plate" style="text-align:left">
+      <p class="eyebrow">Chapter 5 · August 2024</p>
+      <h2>The Bridge</h2>
+      <p>This chapter closes with everything a technical closer needs: process thinking, data fluency, and the stage presence to prove a solution live. In <strong>August 2024</strong>, the main story begins - ManageEngine, ServiceDesk Plus, and 150+ accounts.</p>
+      <a class="bridge" href="./">Enter the ITSM Journey &rarr;</a>
+      <div class="contact-rows">
+        <div class="contact-row">
+          <div style="min-width:0"><span class="tag">Phone</span><span class="value" id="val-phone">+91 63803 99548</span></div>
+          <button class="copy" data-copy="val-phone">Copy</button>
+        </div>
+        <div class="contact-row">
+          <div style="min-width:0"><span class="tag">Email</span><span class="value" id="val-email">finneyjoshua03@gmail.com</span></div>
+          <button class="copy" data-copy="val-email">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">The prequel to the resume · Continue to <a href="./">the ITSM Journey</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('stage');
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var sections = ['hero', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'];
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.dot'));
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      var el = document.getElementById(dot.getAttribute('data-target'));
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  function markCurrentDot(idx) {
+    dots.forEach(function (d, i) {
+      if (i === idx) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('button.copy')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el) return;
+      var text = el.textContent;
+      function fallbackSelect() {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(el);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          btn.textContent = 'Select & copy';
+        } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+        }).catch(fallbackSelect);
+      } else {
+        fallbackSelect();
+      }
+    });
+  });
+
+  var progress = 0;
+  function readScroll() {
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    progress = Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop || 0) / max));
+    var idx = Math.round(progress * (sections.length - 1));
+    markCurrentDot(idx);
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
+
+  if (typeof THREE === 'undefined') { canvas.style.display = 'none'; return; }
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  } catch (e) { canvas.style.display = 'none'; return; }
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setClearColor(0x130f08, 1);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x130f08, 0.016);
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
+
+  scene.add(new THREE.AmbientLight(0x6e5a3a, 0.9));
+  var key = new THREE.DirectionalLight(0xffe3b0, 0.9);
+  key.position.set(4, 8, 6);
+  scene.add(key);
+
+  var ACCENT = 0xf2c811, SOFT = 0xf9d48b, EMBER = 0xff5d73, NEXT = 0x4d8dff, GREEN = 0x1fae6e, SFBLUE = 0x00a1e0;
+
+  // Starfield (ember dust)
+  (function () {
+    var n = 900, pos = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 240;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 140;
+      pos[i * 3 + 2] = -Math.random() * 280 + 20;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    var m = new THREE.PointsMaterial({ color: SOFT, size: 0.22, transparent: true, opacity: 0.7 });
+    scene.add(new THREE.Points(g, m));
+  })();
+
+  function makeLabel(text, color, scale) {
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    var font = '600 44px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = font;
+    var w = Math.ceil(ctx.measureText(text).width) + 40;
+    c.width = w; c.height = 72;
+    ctx = c.getContext('2d');
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.shadowColor = 'rgba(19,15,8,0.9)';
+    ctx.shadowBlur = 10;
+    ctx.fillText(text, 20, 38);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    var s = scale || 1;
+    sp.scale.set((w / 72) * s, 1 * s, 1);
+    return sp;
+  }
+
+  var spinners = [];
+  var bobbers = [];
+
+  // --- Chapter 1: the approval chain (z = -42) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(6, 0, -42);
+    var steps = ['Submit', 'Validate', 'Approve', 'Notify', 'Reimburse'];
+    var pts = [];
+    steps.forEach(function (name, i) {
+      var x = (i - 2) * 3.0, y = i * 0.55 - 1.1;
+      var box = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 1.0, 0.5),
+        new THREE.MeshStandardMaterial({ color: i === steps.length - 1 ? GREEN : ACCENT, emissive: i === steps.length - 1 ? GREEN : ACCENT, emissiveIntensity: 0.35, roughness: 0.4 })
+      );
+      box.position.set(x, y, 0);
+      group.add(box);
+      pts.push(new THREE.Vector3(x, y, 0));
+      var lbl = makeLabel(name, '#f9d48b', 0.55);
+      lbl.position.set(x, y + 1.15, 0);
+      group.add(lbl);
+    });
+    var lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    group.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: SOFT, transparent: true, opacity: 0.7 })));
+    var cap = makeLabel('First automation · claim approvals', '#f7f0e4', 0.85);
+    cap.position.set(0, 3.4, 0);
+    group.add(cap);
+    group.rotation.y = -0.25;
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0008, axis: 'y' });
+  })();
+
+  // --- Chapter 2: data bars (z = -84) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(-6, -1.5, -84);
+    var heights = [1.2, 2.6, 1.8, 3.4, 2.2, 4.2, 3.0, 5.0, 3.8, 5.8];
+    for (var i = 0; i < heights.length; i++) {
+      var h = heights[i];
+      var bar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, h, 0.85),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? ACCENT : SOFT, metalness: 0.15, roughness: 0.45, emissive: ACCENT, emissiveIntensity: 0.14 })
+      );
+      bar.position.set((i - heights.length / 2) * 1.25, h / 2, 0);
+      group.add(bar);
+    }
+    var lbl = makeLabel('Power BI · UNICEF · TNRTP', '#f2c811', 1.0);
+    lbl.position.set(0, 7.2, 0);
+    group.add(lbl);
+    group.rotation.y = 0.35;
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0012, axis: 'y' });
+  })();
+
+  // --- Chapter 3: the certification ring (z = -126) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0, -126);
+    var core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.6, 1),
+      new THREE.MeshStandardMaterial({ color: SFBLUE, emissive: SFBLUE, emissiveIntensity: 0.65, roughness: 0.3, metalness: 0.2, wireframe: true })
+    );
+    group.add(core);
+    var coreLbl = makeLabel('Salesforce · Certified Administrator', '#7fd4f5', 0.9);
+    coreLbl.position.set(0, -2.8, 0);
+    group.add(coreLbl);
+    var skills = ['Lightning', 'Flows', 'Process Builder', 'Approvals', 'Profiles & Roles', 'Validation'];
+    var sfNode = new THREE.MeshStandardMaterial({ color: SFBLUE, emissive: SFBLUE, emissiveIntensity: 0.45, roughness: 0.4 });
+    var orbit = new THREE.Group();
+    skills.forEach(function (s, i) {
+      var a = (i / skills.length) * Math.PI * 2;
+      var node = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 14, 14),
+        sfNode
+      );
+      node.position.set(Math.cos(a) * 6.8, Math.sin(a) * 2.0, Math.sin(a) * 4.8);
+      orbit.add(node);
+      var lbl = makeLabel(s, '#9bdcf7', 0.6);
+      lbl.position.set(Math.cos(a) * 6.8, Math.sin(a) * 2.0 + 1.0, Math.sin(a) * 4.8);
+      orbit.add(lbl);
+    });
+    group.add(orbit);
+    scene.add(group);
+    spinners.push({ obj: core, speed: 0.003, axis: 'y' });
+    spinners.push({ obj: orbit, speed: 0.0016, axis: 'y' });
+  })();
+
+  // --- Chapter 4: the stage portal (z = -168) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0, -168);
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(5.2, 0.28, 24, 90),
+      new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.7, metalness: 0.3, roughness: 0.3 })
+    );
+    group.add(ring);
+    var ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(6.1, 0.07, 16, 90),
+      new THREE.MeshBasicMaterial({ color: EMBER, transparent: true, opacity: 0.8 })
+    );
+    group.add(ring2);
+    var lbl = makeLabel('Pre-Sales · demos, PoCs, RFPs', '#f7f0e4', 1.0);
+    lbl.position.set(0, 7.4, 0);
+    group.add(lbl);
+    scene.add(group);
+    spinners.push({ obj: ring2, speed: 0.004, axis: 'z' });
+  })();
+
+  // --- Finale: the bridge beacon (z = -205) ---
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0.5, -205);
+    var beacon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.5, 28, 28),
+      new THREE.MeshStandardMaterial({ color: NEXT, emissive: NEXT, emissiveIntensity: 0.95, roughness: 0.2 })
+    );
+    group.add(beacon);
+    var halo = new THREE.Mesh(
+      new THREE.TorusGeometry(2.6, 0.05, 12, 80),
+      new THREE.MeshBasicMaterial({ color: SOFT, transparent: true, opacity: 0.7 })
+    );
+    halo.rotation.x = Math.PI / 2.4;
+    group.add(halo);
+    var lbl = makeLabel('Aug 2024 · the ITSM journey begins', '#f7f0e4', 0.85);
+    lbl.position.set(0, 3.4, 0);
+    group.add(lbl);
+    scene.add(group);
+    spinners.push({ obj: halo, speed: 0.006, axis: 'z' });
+    bobbers.push({ obj: beacon, base: 0, amp: 0.2, phase: 0 });
+  })();
+
+  var KEYS = [
+    { p: [0, 1.2, 14],   l: [0, 0.5, -30] },   // hero
+    { p: [-2, 1.4, -26], l: [6, 0.5, -42] },   // ch1 — the approval chain
+    { p: [2, 1.2, -68],  l: [-6, 0.5, -84] },  // ch2 — the data bars
+    { p: [0, 1.0, -106], l: [0, 0, -126] },    // ch3 — the certification ring
+    { p: [0, 0.6, -152], l: [0, 0.4, -168] },  // ch4 — the stage portal
+    { p: [0, 0.8, -193], l: [0, 0.5, -205] }   // ch5 — the bridge beacon
+  ];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  var camPos = new THREE.Vector3(KEYS[0].p[0], KEYS[0].p[1], KEYS[0].p[2]);
+  var camLook = new THREE.Vector3(KEYS[0].l[0], KEYS[0].l[1], KEYS[0].l[2]);
+  var pointerX = 0, pointerY = 0;
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', function (e) {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var clock = new THREE.Clock();
+  function frame() {
+    var t = clock.getElapsedTime();
+    var f = progress * (KEYS.length - 1);
+    var i = Math.min(KEYS.length - 2, Math.floor(f));
+    var ft = smooth(f - i);
+    var A = KEYS[i], B = KEYS[i + 1];
+    var tx = lerp(A.p[0], B.p[0], ft), ty = lerp(A.p[1], B.p[1], ft), tz = lerp(A.p[2], B.p[2], ft);
+    var lx = lerp(A.l[0], B.l[0], ft), ly = lerp(A.l[1], B.l[1], ft), lz = lerp(A.l[2], B.l[2], ft);
+    var damp = reduceMotion ? 1 : 0.08;
+    camPos.x += (tx + pointerX * 0.8 - camPos.x) * damp;
+    camPos.y += (ty - pointerY * 0.5 - camPos.y) * damp;
+    camPos.z += (tz - camPos.z) * damp;
+    camLook.x += (lx - camLook.x) * damp;
+    camLook.y += (ly - camLook.y) * damp;
+    camLook.z += (lz - camLook.z) * damp;
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    if (!reduceMotion) {
+      spinners.forEach(function (s) { s.obj.rotation[s.axis] += s.speed; });
+      bobbers.forEach(function (b) { b.obj.position.y = b.base + Math.sin(t * 1.4 + b.phase) * b.amp; });
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
