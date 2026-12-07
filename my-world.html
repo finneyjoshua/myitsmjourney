@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Joshua Finney J — Career Walkthrough</title>
+<meta name="description" content="Joshua Finney J - an interactive 3D walkthrough of my professional journey: Salesforce, Power BI, and enterprise ITSM consulting with ServiceDesk Plus.">
+<style>
+  /* Twilight-over-the-sea world: deep teal night, amber sun, cyan accents; glass plates, ghost chapter numerals */
+  :root {
+    --bg: #081420;
+    --bg-soft: #0c1f2b;
+    --fg: #f0f7fa;
+    --fg-dim: #a9c3cf;
+    --sea: #35c6e8;
+    --amber: #f6b73c;
+    --coral: #ff5d73;
+    --line: rgba(246, 183, 60, 0.25);
+    --card: rgba(8, 22, 32, 0.66);
+    --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
+    --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-script: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); margin: 0; }
+  #stage { position: fixed; inset: 0; z-index: 0; display: block; }
+  .fallback-sky { position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, #050d16 0%, #0c2435 55%, #3a3040 78%, #8a5a33 100%); }
+  #progressbar { position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--amber), var(--sea)); z-index: 5;
+    box-shadow: 0 0 12px rgba(246, 183, 60, 0.6); }
+  main { position: relative; z-index: 1; }
+  section.chapter {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; align-items: center; box-sizing: border-box;
+    padding-block: 11vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .plate {
+    position: relative;
+    max-width: 580px; width: 100%; margin-inline: auto;
+    background: var(--card);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border-radius: 14px; padding: 30px 32px 28px; box-sizing: border-box;
+    box-shadow: 0 30px 80px rgba(2, 8, 14, 0.6), inset 0 1px 0 rgba(240, 247, 250, 0.07);
+  }
+  .plate::before { content: ""; position: absolute; inset: -1px; border-radius: 15px; z-index: -1;
+    background: linear-gradient(135deg, rgba(246,183,60,0.55), rgba(53,198,232,0.12) 40%, rgba(53,198,232,0.4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; }
+  .plate::after { content: attr(data-n); position: absolute; top: -34px; right: 6px;
+    font-family: var(--font-display); font-weight: 700; font-size: 110px; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(246, 183, 60, 0.3);
+    pointer-events: none; }
+  .plate.align-right { margin-right: 0; }
+  .plate.align-left { margin-left: 0; }
+  @media (max-width: 900px) { .plate.align-right, .plate.align-left { margin-inline: auto; } }
+  .eyebrow { display: flex; align-items: center; gap: 10px;
+    font-size: 11.5px; letter-spacing: 2.4px; text-transform: uppercase;
+    color: var(--amber); font-weight: 600; margin: 0 0 12px; }
+  .eyebrow::after { content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--line), transparent); }
+  .chapter h2 { font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(26px, 4.4vw, 38px); line-height: 1.12; margin: 0 0 14px; text-wrap: balance; }
+  .chapter p { font-size: 15.5px; line-height: 1.68; color: var(--fg-dim); margin: 0 0 12px; max-width: 58ch; }
+  .chapter p strong { color: var(--fg); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { font-size: 12.5px; font-weight: 500; color: var(--amber);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    background: rgba(246, 183, 60, 0.07); transition: background 0.25s, transform 0.25s; }
+  .chip:hover { background: rgba(246, 183, 60, 0.18); transform: translateY(-1px); }
+  #hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; z-index: 1; box-sizing: border-box;
+    padding-block: 8vh;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  #hero .kicker { font-size: 12.5px; letter-spacing: 3.4px; text-transform: uppercase;
+    color: var(--amber); font-weight: 600; margin: 0 0 18px; }
+  #hero h1 { font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(40px, 8.2vw, 84px); line-height: 1.02; margin: 0; text-wrap: balance;
+    background: linear-gradient(120deg, #ffffff 20%, var(--amber) 55%, var(--sea) 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 40px rgba(246, 183, 60, 0.25)); }
+  #hero .role { margin: 20px 0 0; font-size: clamp(15px, 2.4vw, 18.5px); color: var(--fg-dim); }
+  #hero .role b { color: var(--fg); font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) {
+    #hero .kicker, #hero h1, #hero .role { animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+    #hero h1 { animation-delay: 0.12s; }
+    #hero .role { animation-delay: 0.26s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  }
+  .scroll-hint { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    font-size: 11.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--fg-dim);
+    display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .scroll-hint .mouse { width: 22px; height: 36px; border: 1.5px solid var(--fg-dim); border-radius: 12px;
+    display: flex; justify-content: center; padding-top: 6px; box-sizing: border-box; }
+  .scroll-hint .wheel { width: 3px; height: 7px; border-radius: 2px; background: var(--amber); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-hint .wheel { animation: wheel 1.8s ease-in-out infinite; }
+    @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+  }
+  a.bridge { display: inline-block; margin: 14px 10px 0 0;
+    font: 600 14.5px var(--font-body); color: #081420;
+    background: linear-gradient(120deg, var(--sea), #6fd9f2); border-radius: 999px;
+    padding: 12px 22px; text-decoration: none;
+    box-shadow: 0 8px 24px rgba(53, 198, 232, 0.3); transition: transform 0.25s, box-shadow 0.25s; }
+  a.bridge.alt { background: linear-gradient(120deg, var(--amber), #ffd37a);
+    box-shadow: 0 8px 24px rgba(246, 183, 60, 0.3); }
+  a.bridge:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(53, 198, 232, 0.45); }
+  a:focus-visible, .dot:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  nav.waypoints { position: fixed; right: calc(12px + env(safe-area-inset-right, 0px));
+    top: 50%; transform: translateY(-50%); z-index: 2;
+    display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .dot { width: 11px; height: 11px; border-radius: 50%;
+    border: 1.5px solid var(--amber); background: transparent;
+    padding: 0; cursor: pointer; opacity: 0.5; transition: opacity 0.25s, transform 0.25s, background 0.25s; }
+  .dot:hover { opacity: 1; transform: scale(1.25); }
+  .dot[aria-current="true"] { background: var(--amber); opacity: 1;
+    box-shadow: 0 0 10px rgba(246, 183, 60, 0.8); }
+  @media (max-width: 640px) { nav.waypoints { display: none; } }
+  footer.colophon { position: relative; z-index: 1; text-align: center;
+    font-size: 12px; color: var(--fg-dim);
+    padding-block: 18px calc(26px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  footer.colophon a { color: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+</head>
+<body>
+
+<div class="fallback-sky" aria-hidden="true"></div>
+<div id="progressbar" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<nav class="waypoints" aria-label="Chapters">
+  <button class="dot" data-target="hero" aria-label="Opening" aria-current="true"></button>
+  <button class="dot" data-target="ch1" aria-label="Chapter 1: The Intern"></button>
+  <button class="dot" data-target="ch2" aria-label="Chapter 2: The BI World"></button>
+  <button class="dot" data-target="ch3" aria-label="Chapter 3: Every Cap"></button>
+  <button class="dot" data-target="ch4" aria-label="Chapter 4: Pre-Sales"></button>
+  <button class="dot" data-target="ch5" aria-label="Chapter 5: The ITSM World"></button>
+  <button class="dot" data-target="ch6" aria-label="Chapter 6: Always a Learner"></button>
+</nav>
+
+<header id="hero">
+  <p class="kicker">An interactive career walkthrough</p>
+  <h1>Joshua Finney J</h1>
+  <p class="role"><b>Technical Consultant – ITSM &amp; ITAM · ManageEngine ServiceDesk Plus Practice</b><br>Seven years, six chapters — scroll to walk through the journey.</p>
+  <div class="scroll-hint" aria-hidden="true"><span>Scroll to walk</span><div class="mouse"><div class="wheel"></div></div></div>
+</header>
+
+<main>
+  <section class="chapter" id="ch1">
+    <div class="plate align-left" data-n="01">
+      <p class="eyebrow">Chapter 1 · 2019 · Amtex Software Solutions</p>
+      <h2>The Intern &amp; the Mentor</h2>
+      <p>I began my career as an intern at Amtex Software Solutions — hired by a manager who became my first mentor, and who taught me as much about career as about code. She handed me my start in the <strong>Salesforce</strong> ecosystem: administrator and developer across <strong>Sales Cloud, Service Cloud and Marketing Cloud</strong>, earning the <strong>Certified Administrator</strong> credential along the way.</p>
+      <div class="chips"><span class="chip">Salesforce Admin &amp; Dev</span><span class="chip">Certified Administrator</span><span class="chip">First build: approval workflows</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch2">
+    <div class="plate align-right" data-n="02">
+      <p class="eyebrow">Chapter 2 · The turn to data</p>
+      <h2>The BI World</h2>
+      <p>Salesforce reports and dashboards pulled me into <strong>business intelligence</strong> — and I stepped into <strong>Power BI</strong>: data models, row-level security, embedded analytics, for clients like <strong>UNICEF</strong> and <strong>TNRTP</strong>. Data that someone acts on — that became my bar.</p>
+      <div class="chips"><span class="chip">Power BI</span><span class="chip">UNICEF</span><span class="chip">TNRTP</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch3">
+    <div class="plate align-left" data-n="03">
+      <p class="eyebrow">Chapter 3 · The multiplier</p>
+      <h2>Every Cap</h2>
+      <p>The thing about those years: I wore <strong>every cap</strong>. Front end, back end, development, demos, testing, UAT, go-live — supporting the whole journey <strong>end to end</strong>. That range is why I can sit with a sysadmin in the morning and a CXO in the afternoon.</p>
+      <div class="chips"><span class="chip">Front end</span><span class="chip">Back end</span><span class="chip">Demos</span><span class="chip">Testing</span><span class="chip">UAT</span><span class="chip">Go-live</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch4">
+    <div class="plate align-right" data-n="04">
+      <p class="eyebrow">Chapter 4 · The discovery</p>
+      <h2>Pre-Sales Is My Zone</h2>
+      <p>Through all those demos, it became clear: <strong>pre-sales is where I do my best work</strong> — understanding a customer's pain points, and turning a requirement into a running solution in front of them. Discovery, solutioning, proof of concept, technical closure.</p>
+      <div class="chips"><span class="chip">Discovery workshops</span><span class="chip">POCs</span><span class="chip">Technical closure</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch5">
+    <div class="plate align-left" data-n="05">
+      <p class="eyebrow">Chapter 5 · Aug 2024 → today · Zoho Corporation</p>
+      <h2>The ITSM World</h2>
+      <p>So I followed it to <strong>ManageEngine's ServiceDesk Plus practice</strong> — Technical Consultant for <strong>ITSM &amp; ITAM</strong>. I've handled requirements for <strong>150+ enterprise and SMB accounts</strong>: process design to ITIL, asset management, demos, POCs, implementations — the technical front-end of the deal.</p>
+      <div class="chips"><span class="chip">ServiceDesk Plus</span><span class="chip">ITSM &amp; ITAM</span><span class="chip">150+ accounts</span></div>
+    </div>
+  </section>
+
+  <section class="chapter" id="ch6">
+    <div class="plate" data-n="06" style="text-align:left">
+      <p class="eyebrow">Chapter 6 · The constant</p>
+      <h2>Always a Learner</h2>
+      <p>Every stack I've touched — Salesforce, Power BI, ServiceDesk Plus — I picked up <strong>on the job</strong> and was customer-facing with it within months. That's the one constant in this world: I learn fast, then make it my own.</p>
+      <p>The story continues in two deeper walkthroughs:</p>
+      <a class="bridge" href="./itsm-journey.html">The ITSM Journey &rarr;</a>
+      <a class="bridge alt" href="./amtex.html">The Foundation Years &rarr;</a>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">Joshua Finney J · Pondicherry, India · built as a companion to my resume</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('stage');
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  var sections = ['hero', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6'];
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.dot'));
+  var bar = document.getElementById('progressbar');
+  dots.forEach(function (dot) {
+    dot.addEventListener('click', function () {
+      var el = document.getElementById(dot.getAttribute('data-target'));
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  function markCurrentDot(idx) {
+    dots.forEach(function (d, i) {
+      if (i === idx) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+  }
+
+  var progress = 0, lastProgress = 0;
+  function readScroll() {
+    var doc = document.documentElement;
+    var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    progress = Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop || 0) / max));
+    markCurrentDot(Math.round(progress * (sections.length - 1)));
+    if (bar) bar.style.width = (progress * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
+
+  if (typeof THREE === 'undefined') { canvas.style.display = 'none'; return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false }); }
+  catch (e) { canvas.style.display = 'none'; return; }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x081420, 1);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0c1f2b, 0.011);
+  var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
+
+  // Lighting: twilight — warm sun low over the sea, cool sky fill
+  scene.add(new THREE.HemisphereLight(0x3b6b85, 0x1a1210, 0.85));
+  var sun = new THREE.DirectionalLight(0xffc477, 1.0);
+  sun.position.set(-30, 12, 10);
+  scene.add(sun);
+  var rim = new THREE.DirectionalLight(0x35c6e8, 0.35);
+  rim.position.set(8, 6, -4);
+  scene.add(rim);
+
+  var SEA = 0x35c6e8, AMBER = 0xf6b73c, CORAL = 0xff5d73, WHITE = 0xf2f2ee, GREEN = 0x2bbf7f, MEBLUE = 0x4d8dff;
+
+  // Sky dome: vertical twilight gradient + low sun glow
+  (function () {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 512;
+    var ctx = c.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#050d16');
+    g.addColorStop(0.5, '#0c2435');
+    g.addColorStop(0.75, '#2c3344');
+    g.addColorStop(0.92, '#9a6336');
+    g.addColorStop(1, '#c9854a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 512);
+    var tex = new THREE.CanvasTexture(c);
+    var dome = new THREE.Mesh(
+      new THREE.SphereGeometry(240, 24, 18),
+      new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+    );
+    dome.position.z = -150;
+    scene.add(dome);
+    // the sun, low over the sea
+    var sunC = document.createElement('canvas');
+    sunC.width = sunC.height = 128;
+    var sctx = sunC.getContext('2d');
+    var rg = sctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    rg.addColorStop(0, 'rgba(255,224,160,1)');
+    rg.addColorStop(0.25, 'rgba(255,190,100,0.9)');
+    rg.addColorStop(1, 'rgba(255,160,70,0)');
+    sctx.fillStyle = rg;
+    sctx.fillRect(0, 0, 128, 128);
+    var sunTex = new THREE.CanvasTexture(sunC);
+    var sunSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex, transparent: true, fog: false, depthWrite: false }));
+    sunSp.scale.set(70, 70, 1);
+    sunSp.position.set(-120, 6, -180);
+    scene.add(sunSp);
+  })();
+
+  // Ground
+  (function () {
+    var g = new THREE.Mesh(
+      new THREE.PlaneGeometry(420, 820),
+      new THREE.MeshStandardMaterial({ color: 0x12242f, roughness: 0.95 })
+    );
+    g.rotation.x = -Math.PI / 2;
+    g.position.set(0, -1.6, -250);
+    scene.add(g);
+  })();
+
+  // The journey path: glowing amber planks running the whole way
+  (function () {
+    var plankGeo = new THREE.BoxGeometry(0.9, 0.04, 2.2);
+    var plankMat = new THREE.MeshStandardMaterial({ color: AMBER, emissive: AMBER, emissiveIntensity: 0.5, roughness: 0.4 });
+    for (var z = 2; z > -298; z -= 5) {
+      var p = new THREE.Mesh(plankGeo, plankMat);
+      p.position.set(0, -1.57, z);
+      scene.add(p);
+    }
+  })();
+
+  // Fireflies / dust
+  var fireflies;
+  (function () {
+    var n = 700, pos = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 220;
+      pos[i * 3 + 1] = Math.random() * 55;
+      pos[i * 3 + 2] = -Math.random() * 340 + 20;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    fireflies = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffe2a8, size: 0.22, transparent: true, opacity: 0.75 }));
+    scene.add(fireflies);
+  })();
+
+  function makeLabel(text, color, scale, script) {
+    var c = document.createElement('canvas');
+    var ctx = c.getContext('2d');
+    var font = script
+      ? 'italic 600 54px "Segoe Script", "Brush Script MT", cursive'
+      : '600 44px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.font = font;
+    var w = Math.ceil(ctx.measureText(text).width) + 60;
+    c.width = w; c.height = script ? 96 : 72;
+    ctx = c.getContext('2d');
+    ctx.font = font; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.shadowColor = script ? 'rgba(246,183,60,0.65)' : 'rgba(5,13,20,0.9)';
+    ctx.shadowBlur = script ? 18 : 10;
+    ctx.fillText(text, 30, c.height / 2);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    var s = scale || 1;
+    sp.scale.set((w / c.height) * s, 1 * s, 1);
+    return sp;
+  }
+
+  var spinners = [], bobbers = [], pulsers = [];
+  function mat(c, e) { return new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e || 0.15, roughness: 0.5 }); }
+
+  // ---- People builder ----
+  function makePerson(o) {
+    var g = new THREE.Group();
+    var skin = mat(o.skin || 0x9a6a44, 0.12);
+    var shirt = mat(o.shirt, 0.3);
+    var pants = mat(o.pants || 0x27394a, 0.1);
+    var hair = mat(o.hair || 0x191310, 0.05);
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.72, 0.3), shirt);
+    torso.position.y = 1.05; g.add(torso);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skin);
+    head.position.y = 1.68; g.add(head);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2.1), hair);
+    cap.position.y = 1.71; g.add(cap);
+    if (o.longHair) {
+      var back = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, 0.14), hair);
+      back.position.set(0, 1.5, -0.17); g.add(back);
+    }
+    function limb(w, h, d, m, px, py, pz) {
+      var geo = new THREE.BoxGeometry(w, h, d);
+      geo.translate(0, -h / 2, 0);
+      var mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(px, py, pz);
+      g.add(mesh);
+      return mesh;
+    }
+    g.userData.armL = limb(0.13, 0.55, 0.13, shirt, -0.36, 1.38, 0);
+    g.userData.armR = limb(0.13, 0.55, 0.13, shirt, 0.36, 1.38, 0);
+    g.userData.legL = limb(0.16, 0.68, 0.16, pants, -0.15, 0.68, 0);
+    g.userData.legR = limb(0.16, 0.68, 0.16, pants, 0.15, 0.68, 0);
+    var s = o.scale || 1.15;
+    g.scale.set(s, s, s);
+    return g;
+  }
+
+  // The walker: Joshua, signature on his back
+  var walker = makePerson({ shirt: SEA, pants: 0x223548 });
+  (function () {
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    var ctx = c.getContext('2d');
+    ctx.font = 'italic 600 44px "Segoe Script", "Brush Script MT", cursive';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f6e9c8';
+    ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 4;
+    ctx.fillText('Joshua', 128, 56);
+    ctx.font = '600 22px "IBM Plex Sans", sans-serif';
+    ctx.fillStyle = 'rgba(246,233,200,0.85)';
+    ctx.fillText('F I N N E Y', 128, 100);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    var backPrint = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.46, 0.23),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+    );
+    backPrint.position.set(0, 1.12, -0.158);
+    backPrint.rotation.y = Math.PI;
+    walker.add(backPrint);
+  })();
+  scene.add(walker);
+
+  // ---- Hero scene: Pondicherry promenade ----
+  (function () {
+    // the sea with living waves
+    var seaGeo = new THREE.PlaneGeometry(130, 180, 26, 36);
+    var seaMesh = new THREE.Mesh(seaGeo,
+      new THREE.MeshStandardMaterial({ color: 0x0e5b7d, emissive: 0x0d4a66, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.2, flatShading: true }));
+    seaMesh.rotation.x = -Math.PI / 2;
+    seaMesh.position.set(-74, -1.52, -40);
+    scene.add(seaMesh);
+    var seaPos = seaGeo.attributes.position;
+    var seaBase = new Float32Array(seaPos.array.length);
+    seaBase.set(seaPos.array);
+    window.__sea = { pos: seaPos, base: seaBase, mesh: seaMesh };
+    // promenade kerb
+    var kerb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 130), mat(0x3d535f, 0.1));
+    kerb.position.set(-8.5, -1.35, -40);
+    scene.add(kerb);
+    // lighthouse with sweeping lamp
+    var lh = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 7, 14), mat(WHITE, 0.22));
+    body.position.y = 2;
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.12, 1.4, 14), mat(CORAL, 0.35));
+    band.position.y = 2.2;
+    var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), mat(AMBER, 1.0));
+    lamp.position.y = 6;
+    var beam = new THREE.Mesh(new THREE.ConeGeometry(2.4, 9, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, opacity: 0.12, depthWrite: false }));
+    beam.rotation.z = Math.PI / 2;
+    beam.position.set(4.5, 6, 0);
+    lh.add(body); lh.add(band); lh.add(lamp); lh.add(beam);
+    lh.position.set(-14, -1.6, -34);
+    scene.add(lh);
+    spinners.push({ obj: lh, speed: 0.006, axis: 'y', only: beam });
+    // French-quarter houses with lit windows
+    for (var i = 0; i < 6; i++) {
+      var h = 2.2 + (i % 3) * 0.7;
+      var hx = 9.5 + (i % 2) * 3.6, hz = -16 - i * 7.2;
+      var house = new THREE.Mesh(new THREE.BoxGeometry(3.4, h, 3), mat(i % 2 ? AMBER : 0xdf9c47, 0.14));
+      house.position.set(hx, -1.6 + h / 2, hz);
+      scene.add(house);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.3, 3.3), mat(WHITE, 0.1));
+      roof.position.set(hx, -1.6 + h + 0.15, hz);
+      scene.add(roof);
+      for (var wdx = 0; wdx < 2; wdx++) {
+        var win = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.75),
+          new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+        win.position.set(hx - 0.8 + wdx * 1.6, -0.6 + (h - 2.2) * 0.4, hz - 1.51);
+        win.rotation.y = Math.PI;
+        scene.add(win);
+      }
+    }
+    // palms that sway
+    for (var p = 0; p < 4; p++) {
+      var palm = new THREE.Group();
+      var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 3.4, 8), mat(0x6e5234, 0.08));
+      trunk.position.y = 1.7; palm.add(trunk);
+      var crownG = new THREE.Group();
+      for (var f = 0; f < 5; f++) {
+        var frond = new THREE.Mesh(new THREE.ConeGeometry(0.16, 2.2, 6), mat(GREEN, 0.22));
+        var a = (f / 5) * Math.PI * 2;
+        frond.position.set(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9);
+        frond.rotation.z = Math.cos(a) * 1.25;
+        frond.rotation.x = -Math.sin(a) * 1.25;
+        crownG.add(frond);
+      }
+      crownG.position.y = 3.5;
+      palm.add(crownG);
+      palm.position.set(-5.5, -1.6, -18 - p * 10);
+      scene.add(palm);
+      bobbers.push({ obj: crownG, base: 3.5, amp: 0.08, phase: p * 1.1 });
+    }
+    var lbl = makeLabel('Pondicherry', '#f6b73c', 1.0);
+    lbl.position.set(-5, 5.4, -36);
+    scene.add(lbl);
+  })();
+
+  // ---- Ch1: intern desk + the mentor and the handover (z -75) ----
+  var mentorOrb;
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(5, 0, -75);
+    var desk = new THREE.Mesh(new THREE.BoxGeometry(3, 0.18, 1.4), mat(0x8d6a45, 0.1));
+    desk.position.y = -0.5;
+    group.add(desk);
+    for (var l = 0; l < 4; l++) {
+      var leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.0, 0.12), mat(0x5a442e, 0.05));
+      leg.position.set((l % 2 ? 1.3 : -1.3), -1.1, (l < 2 ? 0.55 : -0.55));
+      group.add(leg);
+    }
+    var screen = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.95, 0.08), mat(SEA, 0.85));
+    screen.position.set(0, 0.25, -0.3);
+    group.add(screen);
+    var clouds = ['Sales Cloud', 'Service Cloud', 'Marketing Cloud'];
+    clouds.forEach(function (name, i) {
+      var cl = new THREE.Group();
+      [[0,0,0,0.75],[0.65,-0.1,0,0.55],[-0.65,-0.1,0,0.55],[0.3,0.28,0,0.5],[-0.3,0.28,0,0.5]].forEach(function (s) {
+        var b = new THREE.Mesh(new THREE.SphereGeometry(s[3], 12, 12), mat(0x7fd4f5, 0.35));
+        b.position.set(s[0], s[1], s[2]);
+        cl.add(b);
+      });
+      cl.position.set((i - 1) * 4.2, 3.4 + (i % 2) * 0.7, -1.5);
+      group.add(cl);
+      bobbers.push({ obj: cl, base: cl.position.y, amp: 0.25, phase: i * 1.4 });
+      var lbl = makeLabel(name, '#bfe9fa', 0.64);
+      lbl.position.set((i - 1) * 4.2, 4.8 + (i % 2) * 0.7, -1.5);
+      group.add(lbl);
+    });
+    scene.add(group);
+
+    // the mentor: she stands by the path, arm extended toward it
+    var mentor = makePerson({ shirt: CORAL, pants: 0x3a2a3c, longHair: true, skin: 0x8d5a3a, scale: 1.1 });
+    mentor.position.set(2.6, -1.6, -72);
+    mentor.rotation.y = -Math.PI / 2.4;
+    mentor.userData.armR.rotation.x = -1.15; // extended, offering
+    mentor.userData.armL.rotation.x = 0.15;
+    scene.add(mentor);
+    // the handover: a glowing badge drifting from her hand toward the path
+    mentorOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mat(AMBER, 1.0));
+    scene.add(mentorOrb);
+    spinners.push({ obj: mentorOrb, speed: 0.03, axis: 'y' });
+    var mlbl = makeLabel('the mentor who gave me my start', '#ffd9a0', 0.62);
+    mlbl.position.set(2.6, 1.6, -72);
+    scene.add(mlbl);
+    var badge = makeLabel('Certified Salesforce Administrator', '#f6b73c', 0.78);
+    badge.position.set(5, 1.8, -75);
+    scene.add(badge);
+  })();
+
+  // ---- Ch2: BI data bars (z -120) ----
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(-5, -1.6, -120);
+    var heights = [1.2, 2.6, 1.8, 3.4, 2.2, 4.2, 3.0, 5.0];
+    for (var i = 0; i < heights.length; i++) {
+      var h = heights[i];
+      var bar = new THREE.Mesh(new THREE.BoxGeometry(0.85, h, 0.85),
+        mat(i % 2 ? 0xf2c811 : 0xf9d48b, 0.22));
+      bar.position.set((i - heights.length / 2) * 1.25, h / 2, 0);
+      group.add(bar);
+      pulsers.push({ obj: bar, baseY: h / 2, h: h, phase: i * 0.6 });
+    }
+    var lbl = makeLabel('Power BI · UNICEF · TNRTP', '#f2c811', 0.95);
+    lbl.position.set(0, 6.6, 0);
+    group.add(lbl);
+    group.rotation.y = 0.3;
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0012, axis: 'y' });
+  })();
+
+  // ---- Ch3: the caps (z -165) ----
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(4, -1.6, -165);
+    var caps = [
+      { t: 'Front end', c: SEA }, { t: 'Back end', c: GREEN }, { t: 'Demos', c: AMBER },
+      { t: 'Testing', c: CORAL }, { t: 'UAT', c: 0xe959d9 }, { t: 'Go-live', c: MEBLUE }
+    ];
+    caps.forEach(function (cp, i) {
+      var a = (i / caps.length) * Math.PI * 2;
+      var x = Math.cos(a) * 4.6, z = Math.sin(a) * 4.6;
+      var ped = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.65, 1.6, 10), mat(0x364a56, 0.08));
+      ped.position.set(x, 0.8, z);
+      group.add(ped);
+      var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.09, 14), mat(cp.c, 0.4));
+      brim.position.set(x, 1.72, z);
+      group.add(brim);
+      var crown = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(cp.c, 0.4));
+      crown.position.set(x, 1.74, z);
+      group.add(crown);
+      var lbl = makeLabel(cp.t, '#f0f7fa', 0.58);
+      lbl.position.set(x, 2.7, z);
+      group.add(lbl);
+    });
+    var core = makeLabel('end to end', '#f6b73c', 0.9);
+    core.position.set(0, 2.1, 0);
+    group.add(core);
+    scene.add(group);
+    spinners.push({ obj: group, speed: 0.0014, axis: 'y' });
+  })();
+
+  // ---- Ch4: the zone portal + a colleague waving him through (z -210) ----
+  var waver;
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0.4, -210);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.26, 24, 90), mat(AMBER, 0.75));
+    group.add(ring);
+    pulsers.push({ obj: ring, ring: true, phase: 0 });
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.07, 16, 90),
+      new THREE.MeshBasicMaterial({ color: CORAL, transparent: true, opacity: 0.8 }));
+    group.add(ring2);
+    var glow = new THREE.PointLight(0xf6b73c, 1.1, 26);
+    glow.position.set(0, 0.5, 1);
+    group.add(glow);
+    var lbl = makeLabel('Pre-sales · discovery · POC · technical closure', '#f0f7fa', 0.85);
+    lbl.position.set(0, 6.6, 0);
+    group.add(lbl);
+    scene.add(group);
+    spinners.push({ obj: ring2, speed: 0.004, axis: 'z' });
+
+    waver = makePerson({ shirt: GREEN, pants: 0x27394a, skin: 0x7d4e30, scale: 1.08 });
+    waver.position.set(-3.4, -1.6, -206);
+    waver.rotation.y = Math.PI / 2.6;
+    scene.add(waver);
+  })();
+
+  // ---- Ch5: the ITSM galaxy (z -255) ----
+  var galaxy;
+  (function () {
+    galaxy = new THREE.Group();
+    galaxy.position.set(0, 0.5, -255);
+    var sphereGeo = new THREE.SphereGeometry(0.2, 10, 10);
+    var cols = [MEBLUE, SEA, GREEN, AMBER, 0xe959d9, CORAL];
+    var mats = cols.map(function (c) { return mat(c, 0.6); });
+    for (var i = 0; i < 130; i++) {
+      var p = new THREE.Mesh(sphereGeo, mats[i % mats.length]);
+      var a = Math.random() * Math.PI * 2, r = 2.5 + Math.random() * 8;
+      p.position.set(Math.cos(a) * r, (Math.random() - 0.5) * 4.5, Math.sin(a) * r * 0.55);
+      p.userData.tw = Math.random() * Math.PI * 2;
+      galaxy.add(p);
+    }
+    var core = makeLabel('ServiceDesk Plus · ITSM & ITAM', '#f0f7fa', 1.0);
+    core.position.set(0, 0.2, 0);
+    galaxy.add(core);
+    var count = makeLabel('150+ accounts handled', '#7fb2ff', 0.85);
+    count.position.set(0, -1.4, 0);
+    galaxy.add(count);
+    scene.add(galaxy);
+    spinners.push({ obj: galaxy, speed: 0.0008, axis: 'y' });
+  })();
+
+  // ---- Ch6: beacon + the signature in the sky (z -292) ----
+  (function () {
+    var group = new THREE.Group();
+    group.position.set(0, 0.5, -292);
+    var beacon = new THREE.Mesh(new THREE.SphereGeometry(1.4, 28, 28), mat(AMBER, 0.95));
+    group.add(beacon);
+    var halo = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.05, 12, 80),
+      new THREE.MeshBasicMaterial({ color: 0xd9eef7, transparent: true, opacity: 0.7 }));
+    halo.rotation.x = Math.PI / 2.4;
+    group.add(halo);
+    var glow = new THREE.PointLight(0xf6b73c, 1.4, 30);
+    group.add(glow);
+    var sub = makeLabel('always a learner', '#f0f7fa', 0.9);
+    sub.position.set(0, 3.2, 0);
+    group.add(sub);
+    scene.add(group);
+    spinners.push({ obj: halo, speed: 0.006, axis: 'z' });
+    bobbers.push({ obj: beacon, base: 0, amp: 0.2, phase: 0 });
+  })();
+
+  // Camera keyframes
+  var KEYS = [
+    { p: [0, 1.6, 6],     l: [-2, 0.6, -36] },
+    { p: [-1, 1.4, -58],  l: [4, 0.8, -75] },
+    { p: [3, 1.4, -103],  l: [-5, 0.6, -120] },
+    { p: [-2, 1.8, -148], l: [4, 0.4, -165] },
+    { p: [0, 0.8, -195],  l: [0, 0.6, -210] },
+    { p: [0, 1.2, -238],  l: [0, 0.4, -255] },
+    { p: [0, 0.9, -280],  l: [0, 1.2, -292] }
+  ];
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { return t * t * (3 - 2 * t); }
+  var camPos = new THREE.Vector3(KEYS[0].p[0], KEYS[0].p[1], KEYS[0].p[2]);
+  var camLook = new THREE.Vector3(KEYS[0].l[0], KEYS[0].l[1], KEYS[0].l[2]);
+  var pointerX = 0, pointerY = 0;
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', function (e) {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  function resize() {
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var clock = new THREE.Clock();
+  var walkEnergy = 0, walkPhase = 0;
+  var fwd = new THREE.Vector3();
+
+  function frame() {
+    var t = clock.getElapsedTime();
+    var f = progress * (KEYS.length - 1);
+    var i = Math.min(KEYS.length - 2, Math.floor(f));
+    var ft = smooth(f - i);
+    var A = KEYS[i], B = KEYS[i + 1];
+    var damp = reduceMotion ? 1 : 0.08;
+    camPos.x += (lerp(A.p[0], B.p[0], ft) + pointerX * 0.7 - camPos.x) * damp;
+    camPos.y += (lerp(A.p[1], B.p[1], ft) - pointerY * 0.4 - camPos.y) * damp;
+    camPos.z += (lerp(A.p[2], B.p[2], ft) - camPos.z) * damp;
+    camLook.x += (lerp(A.l[0], B.l[0], ft) - camLook.x) * damp;
+    camLook.y += (lerp(A.l[1], B.l[1], ft) - camLook.y) * damp;
+    camLook.z += (lerp(A.l[2], B.l[2], ft) - camLook.z) * damp;
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+
+    // walker ahead of camera, on the amber path
+    fwd.copy(camLook).sub(camPos).normalize();
+    var wx = camPos.x + fwd.x * 5.2;
+    var wz = camPos.z + fwd.z * 5.2;
+    walker.position.x += (wx - walker.position.x) * 0.1;
+    walker.position.z += (wz - walker.position.z) * 0.1;
+    walker.rotation.y = Math.atan2(fwd.x, fwd.z);
+
+    var moving = Math.abs(progress - lastProgress);
+    lastProgress = progress;
+    walkEnergy += ((moving > 0.00002 ? 1 : 0) - walkEnergy) * 0.08;
+
+    if (!reduceMotion) {
+      walkPhase += 0.22 * (0.25 + walkEnergy);
+      var sw = Math.sin(walkPhase) * 0.65 * walkEnergy;
+      walker.userData.legL.rotation.x = sw;
+      walker.userData.legR.rotation.x = -sw;
+      walker.userData.armL.rotation.x = -sw * 0.8;
+      walker.userData.armR.rotation.x = sw * 0.8;
+      walker.position.y = -1.6 + Math.abs(Math.sin(walkPhase)) * 0.06 * walkEnergy;
+
+      // the mentor's handover: badge drifts between her hand and the path
+      if (mentorOrb) {
+        var k = (Math.sin(t * 0.9) + 1) / 2;
+        mentorOrb.position.set(lerp(2.15, 0.6, k), lerp(0.05, 0.4, k) + Math.sin(t * 3) * 0.05, -72 + lerp(0, -1.2, k));
+      }
+      // the colleague waves him through
+      if (waver) waver.userData.armR.rotation.x = -2.2 + Math.sin(t * 3.2) * 0.35;
+      // sea waves
+      if (window.__sea) {
+        var sp = window.__sea.pos, sb = window.__sea.base;
+        for (var v = 0; v < sp.count; v++) {
+          var bx = sb[v * 3], by = sb[v * 3 + 1];
+          sp.array[v * 3 + 2] = Math.sin(bx * 0.25 + t * 1.1) * 0.22 + Math.cos(by * 0.2 + t * 0.8) * 0.18;
+        }
+        sp.needsUpdate = true;
+      }
+      // galaxy twinkle
+      if (galaxy) {
+        for (var gi = 0; gi < galaxy.children.length; gi++) {
+          var ch = galaxy.children[gi];
+          if (ch.isMesh && ch.userData.tw !== undefined) {
+            var sc = 1 + Math.sin(t * 2 + ch.userData.tw) * 0.18;
+            ch.scale.set(sc, sc, sc);
+          }
+        }
+      }
+      // breathing bars and rings
+      pulsers.forEach(function (p) {
+        if (p.ring) { var s2 = 1 + Math.sin(t * 1.6) * 0.03; p.obj.scale.set(s2, s2, 1); }
+        else { var sy = 1 + Math.sin(t * 1.8 + p.phase) * 0.06; p.obj.scale.y = sy; p.obj.position.y = p.baseY * sy; }
+      });
+      if (fireflies) fireflies.position.y = Math.sin(t * 0.5) * 0.6;
+      spinners.forEach(function (s) { (s.only || s.obj).rotation[s.axis] += s.speed; });
+      bobbers.forEach(function (b) { b.obj.position.y = b.base + Math.sin(t * 1.4 + b.phase) * b.amp; });
+    } else {
+      walker.position.y = -1.6;
+      if (mentorOrb) mentorOrb.position.set(1.4, 0.2, -72.6);
+    }
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
